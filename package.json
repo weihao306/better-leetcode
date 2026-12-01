@@ -354,6 +354,7 @@
     "@types/katex": "^0.16.8",
     "@types/mocha": "^10.0.6",
     "@types/node": "^20.12.7",
+    "@types/turndown": "^5.0.6",
     "@types/vscode": "^1.90.0",
     "@typescript-eslint/eslint-plugin": "^7.7.1",
     "@typescript-eslint/parser": "^7.7.1",
@@ -371,6 +372,7 @@
   "dependencies": {
     "katex": "^0.17.0",
     "marked": "^18.0.5",
+    "turndown": "^7.2.5",
     "xss": "^1.0.15"
   }
 }

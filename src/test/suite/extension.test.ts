@@ -9,8 +9,9 @@ import {
   deriveLangFromExtension,
   EXT_TO_LANG_MAP,
   resolveLayoutActions,
+  formatProblemMarkdown,
 } from '../../extension';
-import { SubmissionCheckResult } from '../../leetcode/types';
+import { ProblemDetails, SubmissionCheckResult } from '../../leetcode/types';
 
 suite('Extension Test Suite', () => {
   test('Sample test to verify Mocha setup', () => {
@@ -49,6 +50,31 @@ suite('Extension Test Suite', () => {
   });
 
   suite('Helper functions', () => {
+    test('formatProblemMarkdown converts the description to Markdown', () => {
+      const details: ProblemDetails = {
+        questionId: '1',
+        questionFrontendId: '1',
+        title: 'Two Sum',
+        titleSlug: 'two-sum',
+        content:
+          '<p>Given an array, return <strong>two</strong> numbers.</p><ul><li>First item</li><li>Second item</li></ul><pre><code>const answer = 42;\nreturn answer;</code></pre>',
+        difficulty: 'Easy',
+        codeSnippets: [],
+        sampleTestCase: '',
+        paidOnly: false,
+      };
+
+      const markdown = formatProblemMarkdown(details);
+      assert.ok(markdown.includes('# 1. Two Sum'));
+      assert.ok(markdown.includes('**Difficulty:** Easy'));
+      assert.ok(markdown.includes('https://leetcode.com/problems/two-sum/'));
+      assert.ok(markdown.includes('Given an array, return **two** numbers.'));
+      assert.ok(markdown.includes('- First item'));
+      assert.ok(markdown.includes('```\nconst answer = 42;\nreturn answer;\n```'));
+      assert.ok(!markdown.includes('<p>'));
+      assert.ok(!markdown.includes('<strong>'));
+    });
+
     test('parseTestInputs splits by linesPerCase', () => {
       const inputStr = '1\n2\n3\n4\n5\n6\n';
       const cases2 = parseTestInputs(inputStr, 2);

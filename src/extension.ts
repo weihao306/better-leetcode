@@ -12,6 +12,29 @@ import { DiscussionWebview } from './webview/DiscussionWebview';
 import { TestResultsPanel } from './webview/TestResultsPanel';
 import { ProblemDetails, ProblemMetaData, SubmissionCheckResult } from './leetcode/types';
 import { Logger, parseLogLevel } from './logger';
+import { TextRenderer } from './utils/textRenderer';
+import TurndownService from 'turndown';
+
+const problemDescriptionMarkdown = new TurndownService({
+  codeBlockStyle: 'fenced',
+  bulletListMarker: '-',
+});
+
+/**
+ * Formats fetched LeetCode problem details as a readable Markdown document.
+ * @param details The fetched problem details.
+ * @returns The problem metadata and description in Markdown format.
+ */
+export function formatProblemMarkdown(details: ProblemDetails): string {
+  const descriptionHtml = TextRenderer.render(details.content);
+  const description = problemDescriptionMarkdown.turndown(descriptionHtml).trim();
+  return (
+    `# ${details.questionFrontendId}. ${details.title}\n\n` +
+    `**Difficulty:** ${details.difficulty}\n\n` +
+    `**Problem:** [LeetCode](https://leetcode.com/problems/${encodeURIComponent(details.titleSlug)}/)\n\n` +
+    `## Description\n\n${description}\n`
+  );
+}
 
 /**
  * Maps file extensions to LeetCode language slugs.
@@ -557,6 +580,9 @@ export async function handleOpenProblem(
     inputLineCount,
   };
   fs.writeFileSync(metadataPath, JSON.stringify(metadata, null, 2), 'utf-8');
+
+  const problemMarkdownPath = path.join(problemDir, 'problem.md');
+  fs.writeFileSync(problemMarkdownPath, formatProblemMarkdown(details), 'utf-8');
 
   const testcasesPath = path.join(problemDir, 'testcases.txt');
   const allTestCases =

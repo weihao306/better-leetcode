@@ -47,3 +47,8 @@
 
 - Treat nested JSON arrays as unordered when comparing test output, fixing false failures for problems such as Group Anagrams.
 - Added a regression test covering reordered groups and values.
+
+## 2026-12-01: Save Problem Description
+
+- Generate `problem.md` in each opened problem directory with its ID, title, difficulty, LeetCode link, and sanitized rendered description.
+- Convert the sanitized HTML description to Markdown, preserving common structure such as lists and code blocks; added regression coverage.
