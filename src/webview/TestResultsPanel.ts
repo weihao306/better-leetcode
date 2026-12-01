@@ -891,7 +891,7 @@ export class TestResultsPanel implements vscode.WebviewViewProvider {
         const expected = expectedAnswer[i];
         const hasOutput = output !== undefined;
         const hasExpected = expected !== undefined;
-        const passed = hasOutput && hasExpected && output === expected;
+        const passed = hasOutput && hasExpected && this.outputsMatch(output, expected);
 
         cases.push({
           input: testInputs[i] ?? '',
@@ -943,6 +943,63 @@ export class TestResultsPanel implements vscode.WebviewViewProvider {
 
     // Successful submission with no per-case data — nothing to show per case
     return [];
+  }
+
+  /**
+   * Compares output values while allowing unordered JSON arrays. LeetCode
+   * problems such as Group Anagrams do not require an order for either the
+   * groups or the values inside each group.
+   *
+   * @param output - The solution output.
+   * @param expected - The expected output.
+   * @returns Whether the outputs represent the same value.
+   */
+  private outputsMatch(output: string, expected: string): boolean {
+    if (output === expected) {
+      return true;
+    }
+
+    try {
+      return this.unorderedValuesMatch(
+        JSON.parse(output) as unknown,
+        JSON.parse(expected) as unknown,
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Recursively compares arrays as unordered multisets and other values exactly.
+   *
+   * @param output - The solution value.
+   * @param expected - The expected value.
+   * @returns Whether the values match.
+   */
+  private unorderedValuesMatch(output: unknown, expected: unknown): boolean {
+    if (Array.isArray(output) && Array.isArray(expected)) {
+      if (output.length !== expected.length) {
+        return false;
+      }
+
+      const unmatched: unknown[] = [...(expected as unknown[])];
+      return output.every((outputValue) => {
+        const matchIndex = unmatched.findIndex((expectedValue) =>
+          this.unorderedValuesMatch(outputValue, expectedValue),
+        );
+        if (matchIndex === -1) {
+          return false;
+        }
+        unmatched.splice(matchIndex, 1);
+        return true;
+      });
+    }
+
+    if (Array.isArray(output) || Array.isArray(expected)) {
+      return false;
+    }
+
+    return output === expected;
   }
 
   /**

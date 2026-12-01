@@ -72,6 +72,39 @@ suite('TestResultsPanel Test Suite', () => {
       assert.strictEqual(cases[1]!.stdout, '');
     });
 
+    test('test flow: ignores ordering in nested JSON arrays', () => {
+      const data: TestResultDisplayData = {
+        type: 'test',
+        testInputs: ['["eat","tea","tan","ate","nat","bat"]'],
+        result: {
+          state: 'SUCCESS',
+          status_code: 10,
+          status_msg: 'Accepted',
+          run_success: true,
+          total_correct: 1,
+          total_testcases: 1,
+          code_answer: ['[["tan","nat"],["bat"],["eat","tea","ate"]]'],
+          expected_answer: ['[["bat"],["nat","tan"],["ate","eat","tea"]]'],
+          std_output_list: [''],
+          status_runtime: '',
+          status_memory: '',
+          memory_percentile: null,
+          runtime_percentile: null,
+          code_output: [],
+          compile_error: '',
+          full_compile_error: '',
+          runtime_error: '',
+          full_runtime_error: '',
+          input_formatted: '',
+          expected_output: '',
+          last_testcase: '',
+        },
+      };
+
+      const cases = panel.buildCases(data);
+      assert.strictEqual(cases[0]!.passed, true);
+    });
+
     test('submit flow: failed submission uses scalar fields', () => {
       const data: TestResultDisplayData = {
         type: 'submit',

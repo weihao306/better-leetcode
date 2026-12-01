@@ -42,3 +42,8 @@
 ## 2026-11-25: LeetCode China GraphQL Compatibility
 
 - Use China-specific catalog, daily challenge, and problem-detail queries; share paging across full and incremental refreshes and separate catalog caches by endpoint.
+
+## 2026-12-01: Unordered Test Output Comparison
+
+- Treat nested JSON arrays as unordered when comparing test output, fixing false failures for problems such as Group Anagrams.
+- Added a regression test covering reordered groups and values.
