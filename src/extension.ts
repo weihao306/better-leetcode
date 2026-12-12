@@ -13,6 +13,7 @@ import { TestResultsPanel } from './webview/TestResultsPanel';
 import { ProblemDetails, ProblemMetaData, SubmissionCheckResult } from './leetcode/types';
 import { Logger, parseLogLevel } from './logger';
 import { TextRenderer } from './utils/textRenderer';
+import { resolveStoragePath, StoragePathResolution } from './utils/storagePath';
 import TurndownService from 'turndown';
 
 const problemDescriptionMarkdown = new TurndownService({
@@ -387,6 +388,49 @@ export function resolveLayoutActions(
 }
 
 /**
+ * Picks the workspace folder that relative paths should resolve against.
+ *
+ * Prefers the folder containing the active editor, falling back to the first workspace folder.
+ *
+ * @returns The workspace folder to anchor relative paths, or `undefined` when no folder is open.
+ */
+function pickWorkspaceFolder(): vscode.WorkspaceFolder | undefined {
+  const folders = vscode.workspace.workspaceFolders;
+  if (folders === undefined || folders.length === 0) {
+    return undefined;
+  }
+
+  const activeEditor = vscode.window.activeTextEditor;
+  if (activeEditor !== undefined) {
+    const folder = vscode.workspace.getWorkspaceFolder(activeEditor.document.uri);
+    if (folder !== undefined) {
+      return folder;
+    }
+  }
+
+  return folders[0];
+}
+
+/**
+ * Reads `better-leetcode.storagePath` and resolves it against a workspace folder,
+ * so relative values (for example `.solutions` in `.vscode/settings.json`) resolve next to `.vscode/`.
+ *
+ * The configuration is read with a resource scope so folder-level settings are honoured.
+ *
+ * @returns The resolution result, which is either a resolved absolute path, missing, or unresolvable.
+ */
+export function readStoragePath(): StoragePathResolution {
+  const folder = pickWorkspaceFolder();
+  const resource = folder !== undefined ? folder.uri : undefined;
+  const config = vscode.workspace.getConfiguration('better-leetcode', resource);
+
+  return resolveStoragePath({
+    rawValue: config.get<string>('storagePath'),
+    workspaceFolder: folder !== undefined ? folder.uri.fsPath : undefined,
+  });
+}
+
+/**
  * Handles opening a problem by generating local files and displaying description & code side-by-side.
  *
  * @param authManager The LeetCode authentication manager instance.
@@ -401,9 +445,17 @@ export async function handleOpenProblem(
   preferredLang?: string,
 ): Promise<void> {
   const config = vscode.workspace.getConfiguration('better-leetcode');
-  let storagePath = config.get<string>('storagePath');
+  const resolution = readStoragePath();
+  let storagePath: string;
 
-  if (storagePath === undefined || storagePath === '') {
+  if (resolution.kind === 'unresolvable') {
+    void vscode.window.showErrorMessage(`Better LeetCode: ${resolution.reason}`);
+    return;
+  }
+
+  if (resolution.kind === 'resolved') {
+    storagePath = resolution.path;
+  } else {
     const selected = await vscode.window.showOpenDialog({
       canSelectFiles: false,
       canSelectFolders: true,
@@ -1227,11 +1279,15 @@ async function handleChangeLanguage(
   }
 
   const newLang = selected.value;
-  const config = vscode.workspace.getConfiguration('better-leetcode');
-  const storagePath = config.get<string>('storagePath');
+  const resolution = readStoragePath();
 
-  if (storagePath === undefined || storagePath === '') {
+  if (resolution.kind === 'missing') {
     void vscode.window.showErrorMessage('Storage path not configured.');
+    return;
+  }
+
+  if (resolution.kind === 'unresolvable') {
+    void vscode.window.showErrorMessage(`Better LeetCode: ${resolution.reason}`);
     return;
   }
 

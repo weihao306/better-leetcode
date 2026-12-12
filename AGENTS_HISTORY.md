@@ -52,3 +52,12 @@
 
 - Generate `problem.md` in each opened problem directory with its ID, title, difficulty, LeetCode link, and sanitized rendered description.
 - Convert the sanitized HTML description to Markdown, preserving common structure such as lists and code blocks; added regression coverage.
+
+## 2026-12-12: Relative storagePath Support
+
+- `better-leetcode.storagePath` now accepts relative paths, resolved against the first workspace folder (so `".solutions"` in `.vscode/settings.json` lands next to `.vscode/`).
+- Added `src/utils/storagePath.ts` with `resolveStoragePath` (returns `resolved` / `missing` / `unresolvable`) and `expandStoragePathTokens` supporting `${workspaceFolder}`, `${workspaceRoot}`, `${userHome}` and a leading `~`.
+- `extension.ts` gained `readStoragePath(config)`; `handleOpenProblem` and the language switcher both use it and surface a clear error when a relative value has no workspace folder.
+- Tests in `src/test/suite/storagePath.test.ts`; `package.json` setting description updated.
+
+

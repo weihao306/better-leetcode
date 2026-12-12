@@ -267,7 +267,7 @@
         "better-leetcode.storagePath": {
           "type": "string",
           "default": "",
-          "description": "The local directory where LeetCode problem solutions will be stored."
+          "markdownDescription": "The local directory where LeetCode problem solutions will be stored.\n\nSupports **relative paths**, resolved against the first workspace folder — so `.solutions` in `.vscode/settings.json` lands next to `.vscode/`. Also expands `${workspaceFolder}`, `${workspaceRoot}`, `${userHome}` and a leading `~`.\n\nAbsolute paths keep working unchanged."
         },
         "better-leetcode.defaultLanguage": {
           "type": "string",

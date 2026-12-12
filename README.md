@@ -50,6 +50,26 @@ You can also edit `settings.json` directly.
 
 The **Study Lists** sidebar refreshes when you save the setting. It displays the built-in plans, your additional plans, and your LeetCode favorites.
 
+### Storage Path
+
+`better-leetcode.storagePath` accepts an **absolute path** or a **relative path**. Relative paths resolve against the workspace folder that contains the active editor, so a workspace setting of `.solutions` creates the folder next to `.vscode/` instead of somewhere outside the repo.
+
+```json
+{
+  "better-leetcode.storagePath": ".solutions"
+}
+```
+
+The following tokens are expanded as well: `${workspaceFolder}`, `${workspaceRoot}`, `${userHome}`, and a leading `~`.
+
+```json
+{
+  "better-leetcode.storagePath": "${workspaceFolder}/.solutions"
+}
+```
+
+Relative paths need an open workspace folder; the extension reports an error if none is open.
+
 ---
 
 ## 🔑 Authentication / Login
